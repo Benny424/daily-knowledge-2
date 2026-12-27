@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f7fb"><title>每日生活知識</title>
+<style>
+:root{--blue:#315ee8;--ink:#202938;--muted:#687386;--line:#e5e9f1;--bg:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;line-height:1.65}
+.wrap{max-width:900px;margin:auto;padding:22px 16px 45px}header{padding:15px 2px}.eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:1.5px}
+h1{font-size:clamp(30px,7vw,42px);line-height:1.2;margin:7px 0}.muted,.sub{color:var(--muted)}.muted{font-size:13px}
+.card{background:white;border:1px solid var(--line);border-radius:19px;padding:19px;margin:14px 0;box-shadow:0 5px 18px #1e32500b}
+.daily{background:linear-gradient(135deg,#eaf0ff,#f8faff);border-color:#dce5ff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.tag{display:inline-block;background:#e8edff;color:#294fca;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:700}
+h2{font-size:22px;line-height:1.35;margin:12px 0 8px}h3{font-size:17px;margin:8px 0}
+button,input{font:inherit}button{border:0;border-radius:11px;padding:10px 13px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#edf0f6;color:#334155}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.section{font-size:21px;margin:26px 2px 10px}.search{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:white}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cat{background:white;color:var(--ink);border:1px solid var(--line);padding:11px 5px}
+.cat.active{background:#edf2ff;border-color:#9db3ff;color:#244ac8}
+.list{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.item{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;display:flex;flex-direction:column}
+.item p{font-size:14px;color:var(--muted);flex:1;margin:3px 0}.foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.heart{background:#f1f3f8;color:#526078;padding:7px 11px}.heart.saved{background:#fff0f2;color:#d52c55}
+.option{display:block;width:100%;text-align:left;margin:8px 0;background:#f1f4fa;color:var(--ink);border:1px solid var(--line)}
+.option.correct{background:#e6f7ef;border-color:#82c9a8;color:#126342}.option.wrong{background:#fff0f0;border-color:#e8a0a0;color:#a52d2d}
+#feedback{font-weight:700;margin-top:9px}.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:25px}footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 5px}
+@media(max-width:560px){.categories{grid-template-columns:repeat(2,1fr)}.list{grid-template-columns:1fr}.wrap{padding:15px 13px 35px}}
+</style></head>
+<body><main class="wrap">
+<header><div class="eyebrow">LEARN SOMETHING NEW EVERY DAY</div><h1>📚 每日生活知識</h1><p class="sub">每天學習一點新知識，讓生活更有趣。</p><p class="muted" id="today"></p></header>
+<section class="card daily"><div class="row"><span class="tag">☀️ 今日知識</span><span class="muted" id="total"></span></div><h2 id="dailyTitle"></h2><p id="dailyBody"></p><p class="muted" id="dailyCat"></p><div class="actions"><button id="random">🎲 看另一則知識</button><button class="secondary" id="saveDaily">♡ 收藏</button></div></section>
+<h2 class="section">🔎 搜尋知識</h2><input class="search" id="search" placeholder="輸入關鍵字，例如：太陽、睡眠、歷史">
+<h2 class="section">🗂️ 知識分類</h2><div class="categories" id="cats">
+<button class="cat active" data-cat="全部">🌟 全部</button><button class="cat" data-cat="科學">🔬 科學</button><button class="cat" data-cat="歷史文化">🏛️ 歷史文化</button><button class="cat" data-cat="健康">💚 健康</button><button class="cat" data-cat="科技">💻 科技</button><button class="cat" data-cat="地理">🌍 地理</button><button class="cat" data-cat="生活">🏠 生活</button><button class="cat" data-cat="收藏">❤️ 我的收藏</button></div>
+<div class="row" style="margin-top:25px"><h2 class="section" style="margin:0">📖 知識庫</h2><span class="muted" id="count"></span></div><div class="list" id="list"></div>
+<section class="card" style="margin-top:27px"><div class="row"><h2 style="margin:0">🧠 每日知識問答</h2><span class="tag">小測驗</span></div><p class="muted">選擇正確答案，看看你記得多少！</p><h3 id="question"></h3><div id="options"></div><div id="feedback" aria-live="polite"></div><div class="actions"><button class="secondary" id="next">下一題</button></div></section>
+<footer>每日生活知識 · 持續學習，日日進步<br>收藏內容儲存在目前使用的裝置及瀏覽器。</footer></main>
+<script>
+const data=[
+["科學","為甚麼天空通常是藍色？","陽光包含不同顏色的光。藍光較容易被大氣中的空氣分子散射，因此我們從各個方向看到藍色的天空。"],
+["科學","冰為甚麼會浮在水面？","水結冰時，分子排列成較疏鬆的結構，令冰的密度比液態水低，所以冰會浮在水面。"],
+["科學","閃電為甚麼比雷聲快？","光速遠高於聲速。閃電發生時，光幾乎立即到達眼睛；雷聲則需要時間傳到耳朵。"],
+["科學","植物為甚麼需要陽光？","植物利用陽光進行光合作用，把水和二氧化碳轉化成養分，並釋放氧氣。"],
+["科學","月亮會自己發光嗎？","月亮本身不會像太陽一樣發光。我們看到的月光，是太陽光照射月球表面後反射到地球的光。"],
+["歷史文化","古埃及金字塔有甚麼用途？","古埃及大型金字塔主要是法老的陵墓，也反映當時的宗教信仰、政治權力及建築技術。"],
+["歷史文化","紙張最早在哪裏發明？","紙的早期製作技術起源於中國。東漢時期蔡倫改良造紙方法，令紙張製作更普及。"],
+["歷史文化","羅馬競技場位於哪裏？","羅馬競技場位於意大利羅馬，是古羅馬時期的大型公共圓形劇場。"],
+["歷史文化","指南針如何改變航海？","指南針協助航海者辨認方向，即使缺乏地標或天氣不佳，也能判斷方位。"],
+["歷史文化","奧林匹克運動會源自哪裏？","古代奧林匹克運動會源自古希臘奧林匹亞；現代奧運則於十九世紀末復興。"],
+["健康","為甚麼睡眠很重要？","睡眠有助身體修復、整理記憶及調節情緒。長期睡眠不足可能影響專注力和整體健康。"],
+["健康","喝水有甚麼作用？","水分有助調節體溫、運送營養、維持血液循環及協助身體排走代謝廢物。"],
+["健康","為甚麼要洗手？","肥皂和清水能幫助去除手上的污垢及病原體，尤其如廁後及進食前洗手，有助減少感染風險。"],
+["健康","日常散步有甚麼好處？","規律步行有助改善心肺健康、活動關節及維持體能。可按個人能力逐步建立習慣。"],
+["健康","為甚麼看螢幕要定時休息？","長時間近距離用眼可能引起疲勞或乾澀。定時望向遠處、眨眼及短暫休息，有助舒緩不適。"],
+["科技","Wi-Fi 是甚麼？","Wi-Fi 是無線網絡技術，讓手機、電腦等裝置透過無線電波連接網絡。"],
+["科技","QR Code 如何儲存資料？","QR Code 利用黑白方格排列編碼資料，掃描器讀取圖案後便能解碼出文字或網址。"],
+["科技","雲端儲存是甚麼？","雲端儲存是把檔案存放在網絡服務商管理的遠端伺服器，使用者可透過網絡存取。"],
+["科技","GPS 如何知道位置？","GPS 接收器接收多顆導航衛星的訊號，根據訊號傳送時間估算距離，從而計算位置。"],
+["科技","甚麼是人工智能？","人工智能是讓電腦系統執行通常需要人類智能的任務，例如辨識影像、理解語言及分析資料。"],
+["地理","世界上最大的海洋是哪個？","太平洋是地球上面積最大的海洋，位於亞洲、大洋洲及美洲之間。"],
+["地理","地球為甚麼有四季？","地球自轉軸傾斜。地球繞太陽運行時，不同半球接收陽光的角度和日照時間改變，形成四季。"],
+["地理","沙漠一定很熱嗎？","不一定。沙漠主要以降水量少為特徵，因此除了炎熱沙漠，也有冬季寒冷的沙漠。"],
+["地理","世界最高的山峰是哪座？","珠穆朗瑪峰位於喜馬拉雅山脈，以海拔高度計算是地球最高的山峰。"],
+["地理","海水為甚麼是鹹的？","雨水和河流把岩石中的溶解礦物質帶到海洋；水分蒸發時鹽分大多留在海中，長期累積令海水帶鹹味。"],
+["生活","為甚麼微波爐不應放金屬餐具？","金屬可能反射微波，並在尖角或邊緣引起電弧火花，造成安全風險。應使用標示適用於微波爐的容器。"],
+["生活","為甚麼衣服晾在通風處較快乾？","空氣流動會帶走衣物表面附近的水蒸氣，令水分更容易繼續蒸發。"],
+["生活","食品日期標示有甚麼作用？","日期標示協助消費者判斷食品的品質或安全期限。應同時留意產品的保存及開封後處理指示。"],
+["生活","為甚麼要定期備份檔案？","裝置可能損壞、遺失或受惡意程式影響。把重要檔案備份到另一個安全位置，可減少資料遺失風險。"],
+["生活","如何減少食物浪費？","購物前檢查存貨、按需要購買、妥善保存食物，並優先使用較早購買的食材，都有助減少浪費。"]
+].map((x,i)=>({id:i+1,cat:x[0],title:x[1],body:x[2]}));
+const quizzes=[
+{q:"月亮看起來發光，主要是因為甚麼？",a:["月亮自己發光","反射太陽光","地球的燈光"],c:1,w:"月亮反射太陽光，所以我們能看見它。"},
+{q:"冰會浮在水面，主要原因是甚麼？",a:["冰的密度較低","冰的溫度較高","冰會吸收空氣"],c:0,w:"冰的密度比液態水低，因此會浮起。"},
+{q:"GPS 主要利用甚麼來計算位置？",a:["海底電纜","導航衛星訊號","手機指南針"],c:1,w:"GPS 接收多顆導航衛星的訊號來計算位置。"},
+{q:"植物利用陽光進行哪一種作用？",a:["蒸發作用","光合作用","反射作用"],c:1,w:"植物利用光能製造養分，稱為光合作用。"},
+{q:"世界上面積最大的海洋是哪個？",a:["大西洋","印度洋","太平洋"],c:2,w:"太平洋是地球面積最大的海洋。"}
+];
+const $=id=>document.getElementById(id);let cat="全部",term="",daily,qi=0,done=false;
+function saved(){try{return JSON.parse(localStorage.getItem("dkSaved")||"[]")}catch(e){return []}}
+function save(ids){localStorage.setItem("dkSaved",JSON.stringify(ids))}
+$("today").textContent=new Intl.DateTimeFormat("zh-HK",{year:"numeric",month:"long",day:"numeric",weekday:"long"}).format(new Date());
+function showDaily(f){daily=f;$("dailyTitle").textContent=f.title;$("dailyBody").textContent=f.body;$("dailyCat").textContent="分類："+f.cat+" · 知識編號 "+f.id;$("saveDaily").textContent=saved().includes(f.id)?"♥ 已收藏":"♡ 收藏"}
+let day=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/86400000);showDaily(data[(day-1)%data.length]);$("total").textContent=data.length+" 則知識";
+$("random").onclick=()=>showDaily(data[Math.floor(Math.random()*data.length)]);
+$("saveDaily").onclick=()=>{let s=saved();save(s.includes(daily.id)?s.filter(x=>x!==daily.id):[...s,daily.id]);showDaily(daily);render()};
+document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));render()});
+$("search").oninput=e=>{term=e.target.value.toLowerCase().trim();render()};
+function render(){let arr=data.filter(f=>(cat==="全部"||f.cat===cat||(cat==="收藏"&&saved().includes(f.id)))&&(!term||(f.title+f.body+f.cat).toLowerCase().includes(term)));$("count").textContent=arr.length+" 則";$("list").innerHTML=arr.length?arr.map(f=>`<article class="item"><span class="tag">${f.cat}</span><h3>${f.title}</h3><p>${f.body}</p><div class="foot"><span class="muted">知識 #${f.id}</span><button class="heart ${saved().includes(f.id)?"saved":""}" data-id="${f.id}">${saved().includes(f.id)?"♥":"♡"}</button></div></article>`).join(""):'<div class="empty">找不到相關知識，試試其他關鍵字。</div>';document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{let id=+b.dataset.id,s=saved();save(s.includes(id)?s.filter(x=>x!==id):[...s,id]);render();if(daily.id===id)showDaily(daily)})}
+render();
+function quiz(){done=false;let q=quizzes[qi%quizzes.length];$("question").textContent=q.q;$("feedback").textContent="";$("options").innerHTML=q.a.map((a,i)=>`<button class="option" data-a="${i}">${["A","B","C"][i]}. ${a}</button>`).join("");document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{if(done)return;done=true;let n=+b.dataset.a;document.querySelectorAll("[data-a]").forEach((x,i)=>{x.disabled=true;if(i===q.c)x.classList.add("correct");else if(i===n)x.classList.add("wrong")});$("feedback").textContent=(n===q.c?"答對了！":"再接再厲！")+q.w})}
+$("next").onclick=()=>{qi++;quiz()};quiz();
+</script></body></html>
