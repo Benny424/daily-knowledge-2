@@ -1,91 +1,772 @@
-<!doctype html>
-<html lang="zh-Hant">
+<!DOCTYPE html>
+<html lang="zh-Hant" class="light">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f7fb"><title>每日生活知識</title>
-<style>
-:root{--blue:#315ee8;--ink:#202938;--muted:#687386;--line:#e5e9f1;--bg:#f5f7fb}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;line-height:1.65}
-.wrap{max-width:900px;margin:auto;padding:22px 16px 45px}header{padding:15px 2px}.eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:1.5px}
-h1{font-size:clamp(30px,7vw,42px);line-height:1.2;margin:7px 0}.muted,.sub{color:var(--muted)}.muted{font-size:13px}
-.card{background:white;border:1px solid var(--line);border-radius:19px;padding:19px;margin:14px 0;box-shadow:0 5px 18px #1e32500b}
-.daily{background:linear-gradient(135deg,#eaf0ff,#f8faff);border-color:#dce5ff}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.tag{display:inline-block;background:#e8edff;color:#294fca;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:700}
-h2{font-size:22px;line-height:1.35;margin:12px 0 8px}h3{font-size:17px;margin:8px 0}
-button,input{font:inherit}button{border:0;border-radius:11px;padding:10px 13px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
-button.secondary{background:#edf0f6;color:#334155}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
-.section{font-size:21px;margin:26px 2px 10px}.search{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:white}
-.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cat{background:white;color:var(--ink);border:1px solid var(--line);padding:11px 5px}
-.cat.active{background:#edf2ff;border-color:#9db3ff;color:#244ac8}
-.list{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.item{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;display:flex;flex-direction:column}
-.item p{font-size:14px;color:var(--muted);flex:1;margin:3px 0}.foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
-.heart{background:#f1f3f8;color:#526078;padding:7px 11px}.heart.saved{background:#fff0f2;color:#d52c55}
-.option{display:block;width:100%;text-align:left;margin:8px 0;background:#f1f4fa;color:var(--ink);border:1px solid var(--line)}
-.option.correct{background:#e6f7ef;border-color:#82c9a8;color:#126342}.option.wrong{background:#fff0f0;border-color:#e8a0a0;color:#a52d2d}
-#feedback{font-weight:700;margin-top:9px}.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:25px}footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 5px}
-@media(max-width:560px){.categories{grid-template-columns:repeat(2,1fr)}.list{grid-template-columns:1fr}.wrap{padding:15px 13px 35px}}
-</style></head>
-<body><main class="wrap">
-<header><div class="eyebrow">LEARN SOMETHING NEW EVERY DAY</div><h1>📚 每日生活知識</h1><p class="sub">每天學習一點新知識，讓生活更有趣。</p><p class="muted" id="today"></p></header>
-<section class="card daily"><div class="row"><span class="tag">☀️ 今日知識</span><span class="muted" id="total"></span></div><h2 id="dailyTitle"></h2><p id="dailyBody"></p><p class="muted" id="dailyCat"></p><div class="actions"><button id="random">🎲 看另一則知識</button><button class="secondary" id="saveDaily">♡ 收藏</button></div></section>
-<h2 class="section">🔎 搜尋知識</h2><input class="search" id="search" placeholder="輸入關鍵字，例如：太陽、睡眠、歷史">
-<h2 class="section">🗂️ 知識分類</h2><div class="categories" id="cats">
-<button class="cat active" data-cat="全部">🌟 全部</button><button class="cat" data-cat="科學">🔬 科學</button><button class="cat" data-cat="歷史文化">🏛️ 歷史文化</button><button class="cat" data-cat="健康">💚 健康</button><button class="cat" data-cat="科技">💻 科技</button><button class="cat" data-cat="地理">🌍 地理</button><button class="cat" data-cat="生活">🏠 生活</button><button class="cat" data-cat="收藏">❤️ 我的收藏</button></div>
-<div class="row" style="margin-top:25px"><h2 class="section" style="margin:0">📖 知識庫</h2><span class="muted" id="count"></span></div><div class="list" id="list"></div>
-<section class="card" style="margin-top:27px"><div class="row"><h2 style="margin:0">🧠 每日知識問答</h2><span class="tag">小測驗</span></div><p class="muted">選擇正確答案，看看你記得多少！</p><h3 id="question"></h3><div id="options"></div><div id="feedback" aria-live="polite"></div><div class="actions"><button class="secondary" id="next">下一題</button></div></section>
-<footer>每日生活知識 · 持續學習，日日進步<br>收藏內容儲存在目前使用的裝置及瀏覽器。</footer></main>
-<script>
-const data=[
-["科學","為甚麼天空通常是藍色？","陽光包含不同顏色的光。藍光較容易被大氣中的空氣分子散射，因此我們從各個方向看到藍色的天空。"],
-["科學","冰為甚麼會浮在水面？","水結冰時，分子排列成較疏鬆的結構，令冰的密度比液態水低，所以冰會浮在水面。"],
-["科學","閃電為甚麼比雷聲快？","光速遠高於聲速。閃電發生時，光幾乎立即到達眼睛；雷聲則需要時間傳到耳朵。"],
-["科學","植物為甚麼需要陽光？","植物利用陽光進行光合作用，把水和二氧化碳轉化成養分，並釋放氧氣。"],
-["科學","月亮會自己發光嗎？","月亮本身不會像太陽一樣發光。我們看到的月光，是太陽光照射月球表面後反射到地球的光。"],
-["歷史文化","古埃及金字塔有甚麼用途？","古埃及大型金字塔主要是法老的陵墓，也反映當時的宗教信仰、政治權力及建築技術。"],
-["歷史文化","紙張最早在哪裏發明？","紙的早期製作技術起源於中國。東漢時期蔡倫改良造紙方法，令紙張製作更普及。"],
-["歷史文化","羅馬競技場位於哪裏？","羅馬競技場位於意大利羅馬，是古羅馬時期的大型公共圓形劇場。"],
-["歷史文化","指南針如何改變航海？","指南針協助航海者辨認方向，即使缺乏地標或天氣不佳，也能判斷方位。"],
-["歷史文化","奧林匹克運動會源自哪裏？","古代奧林匹克運動會源自古希臘奧林匹亞；現代奧運則於十九世紀末復興。"],
-["健康","為甚麼睡眠很重要？","睡眠有助身體修復、整理記憶及調節情緒。長期睡眠不足可能影響專注力和整體健康。"],
-["健康","喝水有甚麼作用？","水分有助調節體溫、運送營養、維持血液循環及協助身體排走代謝廢物。"],
-["健康","為甚麼要洗手？","肥皂和清水能幫助去除手上的污垢及病原體，尤其如廁後及進食前洗手，有助減少感染風險。"],
-["健康","日常散步有甚麼好處？","規律步行有助改善心肺健康、活動關節及維持體能。可按個人能力逐步建立習慣。"],
-["健康","為甚麼看螢幕要定時休息？","長時間近距離用眼可能引起疲勞或乾澀。定時望向遠處、眨眼及短暫休息，有助舒緩不適。"],
-["科技","Wi-Fi 是甚麼？","Wi-Fi 是無線網絡技術，讓手機、電腦等裝置透過無線電波連接網絡。"],
-["科技","QR Code 如何儲存資料？","QR Code 利用黑白方格排列編碼資料，掃描器讀取圖案後便能解碼出文字或網址。"],
-["科技","雲端儲存是甚麼？","雲端儲存是把檔案存放在網絡服務商管理的遠端伺服器，使用者可透過網絡存取。"],
-["科技","GPS 如何知道位置？","GPS 接收器接收多顆導航衛星的訊號，根據訊號傳送時間估算距離，從而計算位置。"],
-["科技","甚麼是人工智能？","人工智能是讓電腦系統執行通常需要人類智能的任務，例如辨識影像、理解語言及分析資料。"],
-["地理","世界上最大的海洋是哪個？","太平洋是地球上面積最大的海洋，位於亞洲、大洋洲及美洲之間。"],
-["地理","地球為甚麼有四季？","地球自轉軸傾斜。地球繞太陽運行時，不同半球接收陽光的角度和日照時間改變，形成四季。"],
-["地理","沙漠一定很熱嗎？","不一定。沙漠主要以降水量少為特徵，因此除了炎熱沙漠，也有冬季寒冷的沙漠。"],
-["地理","世界最高的山峰是哪座？","珠穆朗瑪峰位於喜馬拉雅山脈，以海拔高度計算是地球最高的山峰。"],
-["地理","海水為甚麼是鹹的？","雨水和河流把岩石中的溶解礦物質帶到海洋；水分蒸發時鹽分大多留在海中，長期累積令海水帶鹹味。"],
-["生活","為甚麼微波爐不應放金屬餐具？","金屬可能反射微波，並在尖角或邊緣引起電弧火花，造成安全風險。應使用標示適用於微波爐的容器。"],
-["生活","為甚麼衣服晾在通風處較快乾？","空氣流動會帶走衣物表面附近的水蒸氣，令水分更容易繼續蒸發。"],
-["生活","食品日期標示有甚麼作用？","日期標示協助消費者判斷食品的品質或安全期限。應同時留意產品的保存及開封後處理指示。"],
-["生活","為甚麼要定期備份檔案？","裝置可能損壞、遺失或受惡意程式影響。把重要檔案備份到另一個安全位置，可減少資料遺失風險。"],
-["生活","如何減少食物浪費？","購物前檢查存貨、按需要購買、妥善保存食物，並優先使用較早購買的食材，都有助減少浪費。"]
-].map((x,i)=>({id:i+1,cat:x[0],title:x[1],body:x[2]}));
-const quizzes=[
-{q:"月亮看起來發光，主要是因為甚麼？",a:["月亮自己發光","反射太陽光","地球的燈光"],c:1,w:"月亮反射太陽光，所以我們能看見它。"},
-{q:"冰會浮在水面，主要原因是甚麼？",a:["冰的密度較低","冰的溫度較高","冰會吸收空氣"],c:0,w:"冰的密度比液態水低，因此會浮起。"},
-{q:"GPS 主要利用甚麼來計算位置？",a:["海底電纜","導航衛星訊號","手機指南針"],c:1,w:"GPS 接收多顆導航衛星的訊號來計算位置。"},
-{q:"植物利用陽光進行哪一種作用？",a:["蒸發作用","光合作用","反射作用"],c:1,w:"植物利用光能製造養分，稱為光合作用。"},
-{q:"世界上面積最大的海洋是哪個？",a:["大西洋","印度洋","太平洋"],c:2,w:"太平洋是地球面積最大的海洋。"}
-];
-const $=id=>document.getElementById(id);let cat="全部",term="",daily,qi=0,done=false;
-function saved(){try{return JSON.parse(localStorage.getItem("dkSaved")||"[]")}catch(e){return []}}
-function save(ids){localStorage.setItem("dkSaved",JSON.stringify(ids))}
-$("today").textContent=new Intl.DateTimeFormat("zh-HK",{year:"numeric",month:"long",day:"numeric",weekday:"long"}).format(new Date());
-function showDaily(f){daily=f;$("dailyTitle").textContent=f.title;$("dailyBody").textContent=f.body;$("dailyCat").textContent="分類："+f.cat+" · 知識編號 "+f.id;$("saveDaily").textContent=saved().includes(f.id)?"♥ 已收藏":"♡ 收藏"}
-let day=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/86400000);showDaily(data[(day-1)%data.length]);$("total").textContent=data.length+" 則知識";
-$("random").onclick=()=>showDaily(data[Math.floor(Math.random()*data.length)]);
-$("saveDaily").onclick=()=>{let s=saved();save(s.includes(daily.id)?s.filter(x=>x!==daily.id):[...s,daily.id]);showDaily(daily);render()};
-document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));render()});
-$("search").oninput=e=>{term=e.target.value.toLowerCase().trim();render()};
-function render(){let arr=data.filter(f=>(cat==="全部"||f.cat===cat||(cat==="收藏"&&saved().includes(f.id)))&&(!term||(f.title+f.body+f.cat).toLowerCase().includes(term)));$("count").textContent=arr.length+" 則";$("list").innerHTML=arr.length?arr.map(f=>`<article class="item"><span class="tag">${f.cat}</span><h3>${f.title}</h3><p>${f.body}</p><div class="foot"><span class="muted">知識 #${f.id}</span><button class="heart ${saved().includes(f.id)?"saved":""}" data-id="${f.id}">${saved().includes(f.id)?"♥":"♡"}</button></div></article>`).join(""):'<div class="empty">找不到相關知識，試試其他關鍵字。</div>';document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{let id=+b.dataset.id,s=saved();save(s.includes(id)?s.filter(x=>x!==id):[...s,id]);render();if(daily.id===id)showDaily(daily)})}
-render();
-function quiz(){done=false;let q=quizzes[qi%quizzes.length];$("question").textContent=q.q;$("feedback").textContent="";$("options").innerHTML=q.a.map((a,i)=>`<button class="option" data-a="${i}">${["A","B","C"][i]}. ${a}</button>`).join("");document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{if(done)return;done=true;let n=+b.dataset.a;document.querySelectorAll("[data-a]").forEach((x,i)=>{x.disabled=true;if(i===q.c)x.classList.add("correct");else if(i===n)x.classList.add("wrong")});$("feedback").textContent=(n===q.c?"答對了！":"再接再厲！")+q.w})}
-$("next").onclick=()=>{qi++;quiz()};quiz();
-</script></body></html>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>好奇心口袋 | 每日小知識</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC 與 Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind 設定：啟用 class 深色模式與自訂字體、顏色 -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        warmBg: '#FAF8F5',
+                        warmCard: '#FFFFFF',
+                        darkBg: '#121316',
+                        darkCard: '#1E2025',
+                    },
+                    animation: {
+                        'pop-in': 'popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'fade-in': 'fadeIn 0.3s ease-out forwards',
+                    },
+                    keyframes: {
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.95) translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂滾動條與平滑過渡 */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .detail-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.35s ease-out, opacity 0.3s ease-out;
+            opacity: 0;
+        }
+        .detail-content.open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+        .detail-inner {
+            overflow: hidden;
+        }
+        /* 隱藏分類橫向滾動條 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-warmBg text-stone-800 dark:bg-darkBg dark:text-stone-100 min-h-screen flex flex-col selection:bg-amber-200 dark:selection:bg-amber-700/50">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-warmBg/85 dark:bg-darkBg/85 border-b border-stone-200/70 dark:border-stone-800 transition-colors">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Logo 與網站名稱 -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetToHome()">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shadow-sm shadow-amber-500/30">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none">好奇心口袋</h1>
+                    <p class="text-[11px] text-stone-500 dark:text-stone-400 font-medium mt-0.5">每日小知識</p>
+                </div>
+            </div>
+
+            <!-- 右側控制按鈕 -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- 我的收藏檢視切換按鈕 -->
+                <button id="favTabBtn" onclick="toggleFavoritesView()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border border-stone-200 dark:border-stone-700 bg-white dark:bg-darkCard hover:bg-stone-50 dark:hover:bg-stone-800 transition-all shadow-sm">
+                    <svg id="favTabIcon" class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">我的收藏</span>
+                    <span id="favCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold rounded-full bg-rose-100 text-rose-600 dark:bg-rose-950/70 dark:text-rose-400">0</span>
+                </button>
+
+                <!-- 深淺色模式切換按鈕 -->
+                <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="切換深淺色模式" class="p-2 rounded-full border border-stone-200 dark:border-stone-700 bg-white dark:bg-darkCard text-stone-600 dark:text-amber-300 hover:bg-stone-50 dark:hover:bg-stone-800 transition-all shadow-sm">
+                    <!-- 太陽圖示 (深色模式下顯示) -->
+                    <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <!-- 月亮圖示 (淺色模式下顯示) -->
+                    <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+
+        <!-- 1. 「隨機抽一則」焦點卡片區塊 -->
+        <section id="spotlightSection" class="relative">
+            <div class="bg-gradient-to-br from-amber-50 via-orange-50/60 to-rose-50/50 dark:from-stone-900 dark:via-stone-800/80 dark:to-amber-950/20 rounded-3xl p-5 sm:p-8 border border-amber-200/60 dark:border-stone-700/80 shadow-sm overflow-hidden relative">
+                <!-- 裝飾性背景圓形 -->
+                <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-amber-300/20 dark:bg-amber-500/10 blur-2xl pointer-events-none"></div>
+                <div class="absolute -left-12 -bottom-12 w-40 h-40 rounded-full bg-rose-300/20 dark:bg-rose-500/10 blur-2xl pointer-events-none"></div>
+
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:bg-amber-400/20 dark:text-amber-300">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                            今日好奇焦點
+                        </span>
+                        <span id="spotlightCategory" class="px-2.5 py-1 rounded-full text-xs font-semibold"></span>
+                    </div>
+                    <button onclick="drawRandomFact()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 text-sm font-semibold hover:bg-stone-800 dark:hover:bg-amber-400 active:scale-95 transition-all shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        隨機抽一則
+                    </button>
+                </div>
+
+                <!-- 焦點內容容器 -->
+                <div id="spotlightContent" class="relative z-10 transition-all">
+                    <!-- 由 JavaScript 動態填入 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 搜尋欄與分類篩選標籤 -->
+        <section class="space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <!-- 分類篩選標籤 (支援橫向滑動) -->
+                <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0">
+                    <!-- 由 JavaScript 動態產生 -->
+                </div>
+
+                <!-- 關鍵字搜尋欄 -->
+                <div class="relative w-full md:w-72 shrink-0">
+                    <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input id="searchInput" type="text" placeholder="搜尋關鍵字（如：章魚、太空）..." oninput="handleSearch()" class="w-full pl-10 pr-9 py-2 rounded-full bg-white dark:bg-darkCard border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/70 focus:border-amber-400 transition-all placeholder:text-stone-400 dark:placeholder:text-stone-500 shadow-sm">
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 當前檢視狀態列 -->
+            <div class="flex items-center justify-between text-xs sm:text-sm text-stone-500 dark:text-stone-400 px-1">
+                <p id="resultSummary">顯示 20 則小知識</p>
+                <button id="exitFavViewBtn" onclick="toggleFavoritesView()" class="hidden text-amber-600 dark:text-amber-400 font-medium hover:underline">
+                    ← 返回全部列表
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. 小知識卡片網格 -->
+        <section id="factsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- 由 JavaScript 動態產生卡片 -->
+        </section>
+
+        <!-- 無搜尋結果 / 空收藏提示狀態 -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-16 text-center px-4">
+            <div class="w-16 h-16 rounded-2xl bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-3xl mb-4">
+                🔍
+            </div>
+            <h3 id="emptyStateTitle" class="text-lg font-bold text-stone-700 dark:text-stone-200 mb-1">找不到相關的小知識</h3>
+            <p id="emptyStateDesc" class="text-sm text-stone-500 dark:text-stone-400 max-w-sm">試試看更換其他關鍵字，或是切換分類標籤探索更多有趣內容。</p>
+            <button onclick="resetToHome()" class="mt-5 px-5 py-2 rounded-full bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600 transition-colors shadow-sm">
+                顯示全部小知識
+            </button>
+        </div>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="border-t border-stone-200/70 dark:border-stone-800 py-8 mt-8 bg-white/40 dark:bg-darkCard/30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500 dark:text-stone-400">
+            <p>© 2026 好奇心口袋 | 每日小知識 — 保持好奇，每天發現世界多一點。</p>
+            <p>所有收藏資料皆安全儲存於您的瀏覽器本機空間。</p>
+        </div>
+    </footer>
+
+    <!-- Toast 提示訊息 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm font-medium shadow-lg">
+            <svg id="toastIcon" class="w-4 h-4 text-emerald-400 dark:text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span id="toastMessage">已複製到剪貼簿！</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 內建 20 則真實有趣的繁體中文小知識資料
+        //    均勻分佈於 5 個分類，每分類 4 則
+        // ==========================================
+        const FACTS_DATA = [
+            // --- 自然動物 (4 則) ---
+            {
+                id: 'f1',
+                category: '自然動物',
+                title: '章魚擁有三顆心臟與藍色的血液',
+                shortText: '章魚的身體構造非常奇特，牠們有兩顆心臟專門負責把血液送往鰓部，第三顆心臟則負責將含氧血液輸送到全身。',
+                detail: '章魚之所以流著藍色的血，是因為牠們的血液中含有富含銅離子的「血藍蛋白」（Hemocyanin），而非人類紅血球中含鐵的「血紅蛋白」。血藍蛋白在低溫與低氧的深海環境中，攜帶氧氣的效率比血紅蛋白更高。此外，當章魚游泳時，負責全身循環的那顆心臟其實會暫時停止跳動！'
+            },
+            {
+                id: 'f2',
+                category: '自然動物',
+                title: '海獺睡覺時會手牽手避免漂走',
+                shortText: '海獺常常仰浮在海面上睡覺，為了防止在睡夢中被海流沖散，牠們會互相牽著彼此的手，或把自己纏繞在海藻上。',
+                detail: '海獺群體手牽手浮在海面上的現象在英文中被稱為「Raft」（木筏），有時甚至會有多達數十隻海獺聚集在一起。除了避免與同伴失散，海獺還會用海帶作為「安全帶」固定身體，確保自己醒來時還在原本安全的水域。'
+            },
+            {
+                id: 'f3',
+                category: '自然動物',
+                title: '香蕉在植物學上其實是一種「漿果」',
+                shortText: '你以為草莓是漿果嗎？恰恰相反！在植物學的定義中，香蕉才是真正的漿果，而草莓並不是。',
+                detail: '植物學上對「漿果」（Berry）的定義是由單一子房發育而成、果皮多汁且種子嵌在果肉中的果實。香蕉、番茄、西瓜與葡萄都符合這個條件。而草莓的種子長在果肉外部，且是由多個子房聚合而成的「聚合果」，因此不屬於嚴格意義上的漿果。'
+            },
+            {
+                id: 'f4',
+                category: '自然動物',
+                title: '樹懶游泳的速度比在陸上爬行快三倍',
+                shortText: '雖然樹懶在樹上動作慢吞吞，但一到了水裡牠們卻是游泳健將，移動速度可達陸地上的三倍之多。',
+                detail: '樹懶之所以在樹上慢，是因為牠們的肌肉量很少且新陳代謝極低，節省能量以適應只吃樹葉的生活。不過，牠們能把心率降到正常的三分之一，在水下憋氣長達 40 分鐘（比海豚還久！），而且長長的手臂划水非常有效率。'
+            },
+
+            // --- 科學太空 (4 則) ---
+            {
+                id: 'f5',
+                category: '科學太空',
+                title: '金星上的一天比它的一年還要長',
+                shortText: '金星自轉一圈需要約 243 個地球日，但繞行太陽公轉一圈只需要約 225 個地球日。',
+                detail: '更奇妙的是，金星的自轉方向與太陽系絕大多數行星相反（由東向西逆向自轉），這意味著如果在金星地表上看太陽，太陽會從西邊升起、東邊落下。科學家推測這可能是早期太陽系形成時，金星曾遭受巨大天體撞擊所致。'
+            },
+            {
+                id: 'f6',
+                category: '科學太空',
+                title: '太空完全是安靜的，沒有任何聲音',
+                shortText: '科幻電影中太空船爆炸的震撼音效，在真實的宇宙中完全聽不到，因為太空是真空環境。',
+                detail: '聲音是一種機械波，必須依靠介質（如空氣、水或固體）的分子震動才能傳播。由於太空中幾乎沒有空氣分子，因此即使超新星爆發，也不會產生任何能被人耳聽見的聲波。太空人之間在艙外通話，是依靠無線電電磁波進行傳輸的。'
+            },
+            {
+                id: 'f7',
+                category: '科學太空',
+                title: '一茶匙中子星的物質重達十億噸',
+                shortText: '中子星是宇宙中密度極高的天體，只要挖取一茶匙大小的物質，重量就相當於一座聖母峰。',
+                detail: '中子星是大質量恆星經歷超新星爆發後，核心受重力極度塌縮形成的殘骸。它的重力強大到把原子內的電子壓進質子中結合為中子，使原子間幾乎沒有空隙。一顆直徑只有約 20 公里的中子星，質量卻可能比整個太陽還要大。'
+            },
+            {
+                id: 'f8',
+                category: '科學太空',
+                title: '熱水有時候會比冷水更快結冰',
+                shortText: '這個違反直覺的物理現象被稱為「姆潘巴效應」，在某些特定條件下，熱水確實能比冷水先結冰。',
+                detail: '這個現象由坦尚尼亞學生埃拉斯托·姆潘巴（Erasto Mpemba）在 1963 年製作冰淇淋時重新發現並引發科學界關注。目前科學家認為這可能與熱水蒸發較快（減少質量）、對流現象更強烈、水中溶解氣體減少，以及過冷效應等多種因素共同作用有關。'
+            },
+
+            // --- 歷史文化 (4 則) ---
+            {
+                id: 'f9',
+                category: '歷史文化',
+                title: '牛津大學比阿茲特克帝國還要古老',
+                shortText: '我們常覺得阿茲特克文明非常遙遠，但英國的牛津大學在阿茲特克帝國建立前兩百多年就已經開始授課了。',
+                detail: '牛津大學的教學活動最早可追溯至西元 1096 年，並在 1167 年開始迅速發展。而阿茲特克文明的首都特諾奇提特蘭（Tenochtitlan）則是在西元 1325 年才建立的。當阿茲特克人開始修建他們的帝國時，牛津大學早已培育了好幾代學者。'
+            },
+            {
+                id: 'f10',
+                category: '歷史文化',
+                title: '古埃及豔后距離現代比距離金字塔更近',
+                shortText: '著名的埃及豔后克麗奧佩脫拉七世生活的年代，距離 iPhone 問世的時間，比距離吉薩大金字塔建造的時間還要短。',
+                detail: '吉薩大金字塔建於西元前約 2560 年，而埃及豔后統治的時期是西元前 51 年至前 30 年，兩者相差了約 2500 年。相對地，她距離我們 21 世紀的現代只有約 2000 年，時間上的距離反而更接近我們！'
+            },
+            {
+                id: 'f11',
+                category: '歷史文化',
+                title: '歷史上最短的戰爭只持續了 38 分鐘',
+                shortText: '1896 年發生的「英桑戰爭」是人類有紀錄以來最短的戰爭，從開戰到停火不到一個小時。',
+                detail: '這場戰爭發生在英國與桑給巴爾蘇丹國（今坦尚尼亞的一部分）之間，起因是王位繼承權爭議。英國海軍向王宮開火後，桑給巴爾的防禦迅速崩潰，蘇丹逃離王宮，整場衝突在短短 38 至 45 分鐘內就宣告結束。'
+            },
+            {
+                id: 'f12',
+                category: '歷史文化',
+                title: '番茄醬在 19 世紀曾被當作藥物販售',
+                shortText: '現在不可或缺的漢堡薯條沾醬「番茄醬」，在 1830 年代曾被美國醫生宣稱可以治療腹瀉與消化不良。',
+                detail: '1834 年，俄亥俄州醫生約翰·庫克·班奈特（John Cook Bennett）將番茄添加進傳統的魚露或蘑菇醬汁配方中，並宣稱番茄具有藥用價值，甚至將其製成「番茄藥丸」出售。直到 19 世紀末，番茄醬才逐漸轉型為我們熟悉的日常調味品。'
+            },
+
+            // --- 生活冷知識 (4 則) ---
+            {
+                id: 'f13',
+                category: '生活冷知識',
+                title: '純天然蜂蜜幾乎永遠不會過期變質',
+                shortText: '考古學家曾在古埃及法老的陵墓中發現超過三千年前的蜂蜜罐，打開後竟然依然可以安全食用。',
+                detail: '蜂蜜之所以能長久保存，是因為它具備三大天然防腐特性：極低的水分含量（細菌難以存活）、偏酸性的 pH 值（約 3.2 到 4.5），以及蜜蜂酵素產生的微量過氧化氫（雙氧水）。只要密封良好不接觸外部水分，純蜂蜜就不會腐敗。'
+            },
+            {
+                id: 'f14',
+                category: '生活冷知識',
+                title: '「#」這個符號的正式英文名稱不是 Hashtag',
+                shortText: '在社群媒體普及之前，井字號「#」在印刷與語言學中的正式英文名稱叫做「Octothorpe」。',
+                detail: '「Octo」代表它有八個突出的端點，而「thorpe」的來源則眾說紛紜，一說是古英語中「村莊」的意思（因八個端點包圍中間的空地），另一說是為了紀念美國奧運選手吉姆·索普（Jim Thorpe）。在電話按鍵上，它也被稱為 Pound key。'
+            },
+            {
+                id: 'f15',
+                category: '生活冷知識',
+                title: '便利貼其實是「失敗實驗」的意外產物',
+                shortText: '3M 公司的科學家原本想研發一種「超強黏膠」，結果不小心做出的卻是一種「黏不牢又撕得下來」的膠水。',
+                detail: '1968 年，史賓塞·西爾弗博士發明了這種低黏性、可重複撕貼的微球黏著劑，但當時公司不知道該拿它怎麼辦。直到六年後，同事亞特·弗萊在唱詩班練唱時，苦惱於書籤總是滑落，才靈機一動將這種膠水塗在紙條上，誕生了風靡全球的便利貼（Post-it）。'
+            },
+            {
+                id: 'f16',
+                category: '生活冷知識',
+                title: '微波爐也是因為一根融化的巧克力棒才發明的',
+                shortText: '1945 年，工程師珀西·斯賓塞在雷達設備旁工作時，發現口袋裡的巧克力棒竟然自己融化了。',
+                detail: '斯賓塞當時正在測試用於軍用雷達的磁控管（Magnetron）。發現巧克力融化後，他立刻進行實驗，把玉米粒放在機器前，結果玉米粒紛紛爆成爆米花；接著他又放了一顆生雞蛋，雞蛋甚至直接爆開。這項意外發現促成了第一台家用微波爐的誕生。'
+            },
+
+            // --- 人體心理 (4 則) ---
+            {
+                id: 'f17',
+                category: '人體心理',
+                title: '大腦消耗了人體約 20% 的能量',
+                shortText: '人類的大腦重量只佔總體重的約 2%，但它卻消耗了我們身體每天高達五分之一的氧氣與熱量。',
+                detail: '大腦內有大約 860 億個神經元，它們無時無刻都在進行電訊號傳遞與維持細胞膜電位，即使你在發呆或睡覺時，大腦依然非常活躍地整理記憶與維持基本生理運作。'
+            },
+            {
+                id: 'f18',
+                category: '人體心理',
+                title: '「蔡格尼克效應」解釋為何未完成的事最難忘',
+                shortText: '相比於已經完成的事情，人們對「做到一半被打斷」或「尚未完成」的任務，記憶會深刻許多。',
+                detail: '蘇聯心理學家布魯瑪·蔡格尼克發現餐廳服務生能精準記住尚未結帳的菜單，但一結帳就會立刻忘記。這個現象也被廣泛應用在影集結尾的「懸念（Cliffhanger）」設計上，讓你忍不住想點開下一集！'
+            },
+            {
+                id: 'f19',
+                category: '人體心理',
+                title: '剛出生的嬰兒其實是沒有眼淚的',
+                shortText: '新生兒雖然會大聲哭鬧，但在出生後的前幾週內，他們的眼睛通常不會流下真正的淚水。',
+                detail: '這是因為嬰兒的淚腺在出生時尚未完全發育成熟，最初分泌的淚液僅足夠用來保持眼球濕潤。通常要等到出生後 3 到 12 週左右，當他們哭泣時才會開始流出明顯的淚珠。'
+            },
+            {
+                id: 'f20',
+                category: '人體心理',
+                title: '你其實聽不見自己「真實的聲音」',
+                shortText: '你是否覺得錄音裡的自己聲音很奇怪？其實別人聽到的正是那個聲音，而不是你平常聽到的樣子。',
+                detail: '當你說話時，聲音透過兩種途徑傳入內耳：空氣傳導與「骨傳導」。頭骨會強化聲音中的低頻振動，讓你覺得自己的聲音比實際上更低沉、圓潤。聽錄音時只剩下空氣傳導，少了骨傳導的修飾，所以你會覺得非常陌生。'
+            }
+        ];
+
+        // 分類設定與對應柔和配色標籤
+        const CATEGORIES = [
+            { name: '全部', style: '' },
+            { name: '自然動物', style: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60' },
+            { name: '科學太空', style: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60' },
+            { name: '歷史文化', style: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60' },
+            { name: '生活冷知識', style: 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800/60' },
+            { name: '人體心理', style: 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60' },
+        ];
+
+        // 輔助函式：取得分類對應的樣式
+        function getCategoryBadgeStyle(categoryName) {
+            const cat = CATEGORIES.find(c => c.name === categoryName);
+            return cat ? cat.style : 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300';
+        }
+
+        // ==========================================
+        // 2. 應用程式狀態管理
+        // ==========================================
+        let currentCategory = '全部';
+        let searchQuery = '';
+        let showFavoritesOnly = false;
+        let favorites = JSON.parse(localStorage.getItem('curiosity_pocket_favs') || '[]');
+        let currentSpotlightId = null;
+        let expandedCardIds = new Set();
+        let toastTimeout = null;
+
+        // ==========================================
+        // 3. 初始化與主題切換
+        // ==========================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('curiosity_pocket_theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('curiosity_pocket_theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('curiosity_pocket_theme', 'dark');
+            }
+        }
+
+        // ==========================================
+        // 4. 焦點卡片：「隨機抽一則」邏輯
+        // ==========================================
+        function drawRandomFact(isInitial = false) {
+            let candidates = FACTS_DATA;
+            if (currentSpotlightId && FACTS_DATA.length > 1) {
+                candidates = FACTS_DATA.filter(f => f.id !== currentSpotlightId);
+            }
+            const randomIndex = Math.floor(Math.random() * candidates.length);
+            const fact = candidates[randomIndex];
+            currentSpotlightId = fact.id;
+
+            const catBadge = document.getElementById('spotlightCategory');
+            catBadge.textContent = fact.category;
+            catBadge.className = `px-2.5 py-1 rounded-full text-xs font-semibold ${getCategoryBadgeStyle(fact.category)}`;
+
+            const contentEl = document.getElementById('spotlightContent');
+            // 重新觸發平滑進場動畫
+            if (!isInitial) {
+                contentEl.classList.remove('animate-pop-in');
+                void contentEl.offsetWidth; // 強制 reflow
+            }
+
+            const isFav = favorites.includes(fact.id);
+
+            contentEl.innerHTML = `
+                <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-stone-900 dark:text-white tracking-tight leading-snug mb-3">
+                    ${fact.title}
+                </h2>
+                <p class="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed max-w-3xl mb-5">
+                    ${fact.shortText}
+                </p>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="copyFact('${fact.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-stone-800/90 border border-stone-200/80 dark:border-stone-700 text-stone-700 dark:text-stone-200 text-xs sm:text-sm font-medium hover:bg-white dark:hover:bg-stone-700 transition-all shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        複製分享
+                    </button>
+                    <button onclick="toggleFavorite('${fact.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-stone-800/90 border border-stone-200/80 dark:border-stone-700 text-xs sm:text-sm font-medium transition-all shadow-sm ${isFav ? 'text-rose-500 border-rose-200 dark:border-rose-800/60' : 'text-stone-700 dark:text-stone-200 hover:bg-white dark:hover:bg-stone-700'}">
+                        <svg class="w-4 h-4" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                        </svg>
+                        ${isFav ? '已收藏' : '加入收藏'}
+                    </button>
+                </div>
+            `;
+
+            if (!isInitial) {
+                contentEl.classList.add('animate-pop-in');
+            }
+        }
+
+        // ==========================================
+        // 5. 渲染分類標籤與卡片列表
+        // ==========================================
+        function renderCategoryTabs() {
+            const container = document.getElementById('categoryTabs');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = currentCategory === cat.name && !showFavoritesOnly;
+                return `
+                    <button onclick="selectCategory('${cat.name}')" class="shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+                        isActive
+                            ? 'bg-stone-900 text-white dark:bg-amber-400 dark:text-stone-950 shadow-sm'
+                            : 'bg-white dark:bg-darkCard text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-amber-300 dark:hover:border-amber-600/60'
+                    }">
+                        ${cat.name}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function getFilteredFacts() {
+            return FACTS_DATA.filter(fact => {
+                if (showFavoritesOnly && !favorites.includes(fact.id)) return false;
+                if (!showFavoritesOnly && currentCategory !== '全部' && fact.category !== currentCategory) return false;
+                if (searchQuery.trim() !== '') {
+                    const q = searchQuery.toLowerCase();
+                    const matchTitle = fact.title.toLowerCase().includes(q);
+                    const matchShort = fact.shortText.toLowerCase().includes(q);
+                    const matchDetail = fact.detail.toLowerCase().includes(q);
+                    const matchCat = fact.category.toLowerCase().includes(q);
+                    return matchTitle || matchShort || matchDetail || matchCat;
+                }
+                return true;
+            });
+        }
+
+        function renderFactsGrid() {
+            const grid = document.getElementById('factsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const resultSummary = document.getElementById('resultSummary');
+            const filtered = getFilteredFacts();
+
+            // 更新狀態文字
+            if (showFavoritesOnly) {
+                resultSummary.textContent = `我的收藏：共 ${filtered.length} 則`;
+            } else if (searchQuery.trim() !== '') {
+                resultSummary.textContent = `搜尋「${searchQuery}」：找到 ${filtered.length} 則結果`;
+            } else {
+                resultSummary.textContent = `顯示 ${filtered.length} 則小知識`;
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+
+                const emptyTitle = document.getElementById('emptyStateTitle');
+                const emptyDesc = document.getElementById('emptyStateDesc');
+                if (showFavoritesOnly) {
+                    emptyTitle.textContent = '尚未收藏任何小知識';
+                    emptyDesc.textContent = '看到喜歡或有趣的小知識時，點擊右上角的愛心按鈕即可收藏到這裡喔！';
+                } else {
+                    emptyTitle.textContent = '找不到相關的小知識';
+                    emptyDesc.textContent = '試試看更換其他關鍵字，或是切換分類標籤探索更多有趣內容。';
+                }
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            grid.innerHTML = filtered.map(fact => {
+                const isFav = favorites.includes(fact.id);
+                const isExpanded = expandedCardIds.has(fact.id);
+                const badgeStyle = getCategoryBadgeStyle(fact.category);
+
+                return `
+                    <article class="group bg-warmCard dark:bg-darkCard rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800 shadow-sm hover:shadow-md hover:border-amber-300/70 dark:hover:border-stone-600 transition-all flex flex-col animate-fade-in">
+                        <!-- 卡片頂部：分類標籤與收藏按鈕 -->
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badgeStyle}">
+                                ${fact.category}
+                            </span>
+                            <button onclick="toggleFavorite('${fact.id}')" aria-label="${isFav ? '取消收藏' : '加入收藏'}" class="p-1.5 rounded-full hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors ${isFav ? 'text-rose-500' : 'text-stone-400 hover:text-rose-400'}">
+                                <svg class="w-5 h-5 transition-transform active:scale-125" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- 標題與簡短內容 -->
+                        <h3 class="text-lg font-bold text-stone-900 dark:text-stone-100 leading-snug mb-2">
+                            ${fact.title}
+                        </h3>
+                        <p class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-4 flex-1">
+                            ${fact.shortText}
+                        </p>
+
+                        <!-- 可展開的詳細解說區塊 -->
+                        <div class="detail-content ${isExpanded ? 'open' : ''}" id="detail-${fact.id}">
+                            <div class="detail-inner">
+                                <div class="mb-4 p-3.5 rounded-xl bg-amber-50/70 dark:bg-stone-800/70 border border-amber-200/50 dark:border-stone-700/80 text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+                                    <div class="text-xs font-bold text-amber-700 dark:text-amber-400 mb-1 flex items-center gap-1">
+                                        <span>💡</span> 詳細原理 / 解說
+                                    </div>
+                                    ${fact.detail}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 卡片底部操作列 -->
+                        <div class="pt-3 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between gap-2 mt-auto">
+                            <button onclick="toggleDetail('${fact.id}')" class="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
+                                <span>${isExpanded ? '收起解說' : '看詳細原理'}</span>
+                                <svg class="w-4 h-4 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+
+                            <button onclick="copyFact('${fact.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                </svg>
+                                複製
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 6. 互動功能處理函式
+        // ==========================================
+        function selectCategory(category) {
+            currentCategory = category;
+            showFavoritesOnly = false;
+            updateFavTabUI();
+            renderCategoryTabs();
+            renderFactsGrid();
+        }
+
+        function handleSearch() {
+            const input = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            searchQuery = input.value;
+            if (searchQuery.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderFactsGrid();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            searchQuery = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderFactsGrid();
+        }
+
+        function toggleDetail(id) {
+            if (expandedCardIds.has(id)) {
+                expandedCardIds.delete(id);
+            } else {
+                expandedCardIds.add(id);
+            }
+            renderFactsGrid();
+        }
+
+        function toggleFavorite(id) {
+            const index = favorites.indexOf(id);
+            if (index > -1) {
+                favorites.splice(index, 1);
+                showToast('已從收藏中移除');
+            } else {
+                favorites.push(id);
+                showToast('已加入我的收藏！');
+            }
+            localStorage.setItem('curiosity_pocket_favs', JSON.stringify(favorites));
+            updateFavBadge();
+            renderFactsGrid();
+            // 若焦點卡片正是同一則，也同步更新其愛心狀態
+            if (currentSpotlightId === id) {
+                drawRandomFact(true);
+                const contentEl = document.getElementById('spotlightContent');
+                const fact = FACTS_DATA.find(f => f.id === id);
+                if (fact) {
+                    const isFav = favorites.includes(fact.id);
+                    const btn = contentEl.querySelector('button[onclick^="toggleFavorite"]');
+                    if (btn) {
+                        btn.className = `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-stone-800/90 border border-stone-200/80 dark:border-stone-700 text-xs sm:text-sm font-medium transition-all shadow-sm ${isFav ? 'text-rose-500 border-rose-200 dark:border-rose-800/60' : 'text-stone-700 dark:text-stone-200 hover:bg-white dark:hover:bg-stone-700'}`;
+                        btn.innerHTML = `
+                            <svg class="w-4 h-4" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                            ${isFav ? '已收藏' : '加入收藏'}
+                        `;
+                    }
+                }
+            }
+        }
+
+        function updateFavBadge() {
+            document.getElementById('favCountBadge').textContent = favorites.length;
+        }
+
+        function toggleFavoritesView() {
+            showFavoritesOnly = !showFavoritesOnly;
+            updateFavTabUI();
+            renderCategoryTabs();
+            renderFactsGrid();
+        }
+
+        function updateFavTabUI() {
+            const btn = document.getElementById('favTabBtn');
+            const icon = document.getElementById('favTabIcon');
+            const exitBtn = document.getElementById('exitFavViewBtn');
+
+            if (showFavoritesOnly) {
+                btn.classList.add('border-rose-300', 'bg-rose-50', 'dark:bg-rose-950/40', 'dark:border-rose-800');
+                icon.setAttribute('fill', 'currentColor');
+                exitBtn.classList.remove('hidden');
+            } else {
+                btn.classList.remove('border-rose-300', 'bg-rose-50', 'dark:bg-rose-950/40', 'dark:border-rose-800');
+                icon.setAttribute('fill', 'none');
+                exitBtn.classList.add('hidden');
+            }
+        }
+
+        function resetToHome() {
+            currentCategory = '全部';
+            showFavoritesOnly = false;
+            clearSearch();
+            updateFavTabUI();
+            renderCategoryTabs();
+            renderFactsGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 一鍵複製功能（使用相容性最高的 execCommand）
+        function copyFact(id) {
+            const fact = FACTS_DATA.find(f => f.id === id);
+            if (!fact) return;
+            const textToCopy = `【${fact.category}】${fact.title}\n${fact.shortText}\n\n— 來自「好奇心口袋 | 每日小知識」`;
+
+            const textArea = document.createElement('textarea');
+            textArea.value = textToCopy;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('已複製小知識到剪貼簿！');
+            } catch (err) {
+                showToast('複製失敗，請手動選取文字');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Toast 提示顯示
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = message;
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2200);
+        }
+
+        // 啟動應用程式
+        window.onload = function () {
+            initTheme();
+            updateFavBadge();
+            drawRandomFact(true);
+            renderCategoryTabs();
+            renderFactsGrid();
+        };
+    </script>
+</body>
+</html>
