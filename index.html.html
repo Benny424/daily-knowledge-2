@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日生活知識百科</title>
+<style>
+:root{--ink:#17233b;--muted:#65718a;--bg:#f4f7fb;--blue:#315ee8;--line:#e5eaf2;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}
+header{background:linear-gradient(125deg,#193b91,#4777f2);color:white;padding:34px 20px 46px} .wrap{max-width:980px;margin:auto} .eyebrow{font-size:13px;letter-spacing:1.5px;opacity:.85}h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:8px 0}header p{margin:10px 0 0;opacity:.9}
+main{max-width:980px;margin:-22px auto 50px;padding:0 18px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 26px #1d37600c;margin-bottom:18px}
+.searchrow{display:flex;gap:10px}.searchrow input{flex:1;min-width:0;padding:13px 15px;border:1px solid var(--line);border-radius:12px;font-size:16px;outline:none}.searchrow input:focus{border-color:var(--blue)}button{border:0;border-radius:12px;padding:12px 17px;background:var(--blue);color:white;font-size:15px;font-weight:650;cursor:pointer}button.secondary{background:#edf1ff;color:#2449c4}button:active{transform:scale(.98)}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px}.sectionhead h2{font-size:19px;margin:0}.muted{color:var(--muted);font-size:13px}
+.categories{display:flex;gap:9px;flex-wrap:wrap}.chip{background:#f0f3f9;color:#42516d;border:1px solid transparent;padding:8px 13px;border-radius:999px;font-size:14px;cursor:pointer}.chip.active{background:#e9efff;color:#2449c4;border-color:#cbd8ff}
+.feature{background:linear-gradient(135deg,#f0f4ff,#fbfcff);border:1px solid #dfe7ff}.tag{display:inline-block;background:#e4ebff;color:#3156c5;padding:4px 10px;border-radius:30px;font-size:12px;font-weight:700}.feature h2{font-size:25px;margin:12px 0 8px}.feature p{margin:0;color:#46536b}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.fact{background:white;border:1px solid var(--line);border-radius:15px;padding:16px}.fact h3{font-size:17px;margin:9px 0 5px}.fact p{font-size:14px;color:#536078;margin:0}.fact .foot{display:flex;justify-content:space-between;align-items:center;margin-top:13px}.save{background:transparent;color:#536078;padding:5px 8px;font-size:18px}.save.saved{color:#e09b24}
+.quiz h3{margin:8px 0 14px}.answers{display:grid;gap:9px}.answer{background:#f5f7fb;color:#273650;text-align:left;border:1px solid var(--line);font-weight:500}.answer.correct{background:#e8f7ee;color:#17653a;border-color:#a8dfbd}.answer.wrong{background:#fff0ef;color:#a43a32;border-color:#f0b7b2}#feedback{font-size:14px;color:var(--muted);margin-top:12px;min-height:24px}
+.empty{padding:25px;text-align:center;color:var(--muted);grid-column:1/-1}footer{text-align:center;color:#8993a6;font-size:12px;padding:0 20px 30px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.searchrow{flex-wrap:wrap}.searchrow button{width:100%}.panel{padding:16px}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="eyebrow">EVERYDAY KNOWLEDGE · 每日學習</div><h1>每日生活知識百科</h1><p>每天花幾分鐘，認識世界多一點。</p></div></header>
+<main>
+<section class="panel"><div class="searchrow"><input id="search" type="search" placeholder="搜尋知識，例如：太空、健康、歷史……"><button onclick="searchFacts()">搜尋知識</button></div></section>
+<section class="panel"><div class="sectionhead"><h2>知識分類</h2><span class="muted">選擇感興趣的主題</span></div><div class="categories" id="categories"></div></section>
+<section class="panel feature"><span class="tag">今日推薦</span><h2 id="dailyTitle"></h2><p id="dailyText"></p><div class="actions"><button onclick="randomFact()">🎲 再來一則知識</button><button class="secondary" onclick="saveDaily()" id="dailySave">☆ 收藏知識</button></div></section>
+<section class="panel"><div class="sectionhead"><h2 id="listTitle">探索知識</h2><span class="muted" id="count"></span></div><div class="grid" id="factGrid"></div></section>
+<section class="panel quiz"><div class="sectionhead"><h2>🧠 知識小測驗</h2><span class="muted">答對看看你有多厲害</span></div><div class="tag">問題</div><h3 id="question"></h3><div class="answers" id="answers"></div><div id="feedback"></div><button class="secondary" onclick="nextQuestion()">下一題</button></section>
+<section class="panel"><div class="sectionhead"><h2>⭐ 我的收藏</h2><span class="muted">已收藏的知識</span></div><div class="grid" id="savedGrid"></div></section>
+</main><footer>每日生活知識百科 · 知識內容僅供一般教育及參考</footer>
+<script>
+const facts=[
+{ id:1,cat:'科學',title:'天空為甚麼是藍色？',text:'陽光由不同顏色組成。當陽光進入大氣層，較短波長的藍光較容易被空氣分子散射，因此我們從各個方向看到較多藍光。'},
+{ id:2,cat:'歷史',title:'古埃及人如何搬運巨石？',text:'古埃及建築工程可能使用雪橇、斜坡、繩索及大量人力搬運石材。考古研究仍在持續，具體方法可能因工程及時期而不同。'},
+{ id:3,cat:'健康',title:'為甚麼打呵欠會傳染？',text:'看到別人打呵欠後自己也打呵欠，是常見的現象。研究認為可能與社交認知及大腦對他人行為的反應有關，但確切機制仍未完全確定。'},
+{ id:4,cat:'科技',title:'QR Code 為甚麼可以快速讀取？',text:'QR Code 以黑白方格編碼資料，角落的定位圖案幫助掃描器判斷方向和位置，因此即使從不同角度也能辨識。'},
+{ id:5,cat:'地理',title:'世界上最大的海洋是哪一個？',text:'太平洋是地球面積最大的海洋，橫跨亞洲、大洋洲與美洲之間，面積約佔全球海洋的一半。'},
+{ id:6,cat:'生活',title:'蜂蜜為甚麼不容易變壞？',text:'蜂蜜含水量低、糖分高，而且天然偏酸，這些條件不利許多微生物生長。仍應密封保存，避免水分或污染物混入。'},
+{ id:7,cat:'科學',title:'冰為甚麼會浮在水面？',text:'水結冰時，分子排列成較疏鬆的結構，使冰的密度比液態水低，所以冰會浮在水面。'},
+{ id:8,cat:'健康',title:'為甚麼要定時喝水？',text:'水有助調節體溫、運送營養及維持身體正常運作。所需水分會因天氣、活動量、飲食及個人情況而不同。'},
+{ id:9,cat:'科技',title:'飛機為甚麼可以在空中飛行？',text:'機翼形狀及飛行時的氣流會產生升力；引擎提供推力，讓飛機維持所需速度。升力、重量、推力和阻力共同影響飛行。'},
+{ id:10,cat:'地理',title:'沙漠一定很熱嗎？',text:'不一定。沙漠的主要特徵是降雨量非常少。有些沙漠位於寒冷地區，冬季甚至會下雪。'},
+{ id:11,cat:'歷史',title:'紙張最早在哪裏發展？',text:'紙張技術在中國逐步發展和改良，後來經不同地區的交流傳播到世界各地。'},
+{ id:12,cat:'生活',title:'洋蔥為甚麼會令人流眼淚？',text:'切開洋蔥會令細胞釋出含硫物質，經反應形成刺激眼睛的揮發性氣體，刺激淚腺分泌眼淚。'}
+];
+const cats=['全部','科學','歷史','健康','科技','地理','生活'];let active='全部',daily=facts[0],saved=JSON.parse(localStorage.getItem('dailySaved')||'[]');
+function renderCats(){document.getElementById('categories').innerHTML=cats.map(c=>`<button class="chip ${active===c?'active':''}" onclick="setCat('${c}')">${c}</button>`).join('')}
+function setCat(c){active=c;renderCats();renderFacts()}
+function renderFacts(){let q=document.getElementById('search').value.trim().toLowerCase();let arr=facts.filter(f=>(active==='全部'||f.cat===active)&&(!q||(f.title+f.text+f.cat).toLowerCase().includes(q)));document.getElementById('listTitle').textContent=active==='全部'?'探索知識':active+'知識';document.getElementById('count').textContent=arr.length+' 項知識';document.getElementById('factGrid').innerHTML=arr.length?arr.map(card).join(''):'<div class="empty">找不到相關知識，試試其他關鍵字。</div>';renderSaved()}
+function card(f){return `<article class="fact"><span class="tag">${f.cat}</span><h3>${f.title}</h3><p>${f.text}</p><div class="foot"><span class="muted">生活小百科</span><button class="save ${saved.includes(f.id)?'saved':''}" onclick="toggleSave(${f.id})" aria-label="收藏">${saved.includes(f.id)?'★':'☆'}</button></div></article>`}
+function searchFacts(){renderFacts()}document.getElementById('search').addEventListener('input',renderFacts);
+function showDaily(){document.getElementById('dailyTitle').textContent=daily.title;document.getElementById('dailyText').textContent=daily.text;document.getElementById('dailySave').textContent=saved.includes(daily.id)?'★ 已收藏':'☆ 收藏知識'}
+function randomFact(){daily=facts[Math.floor(Math.random()*facts.length)];showDaily()}
+function saveDaily(){toggleSave(daily.id);showDaily()}
+function toggleSave(id){saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];localStorage.setItem('dailySaved',JSON.stringify(saved));renderFacts();showDaily()}
+function renderSaved(){let arr=facts.filter(f=>saved.includes(f.id));document.getElementById('savedGrid').innerHTML=arr.length?arr.map(card).join(''):'<div class="empty">你尚未收藏任何知識。</div>'}
+const quiz=[{q:'天空通常呈現藍色，主要與甚麼現象有關？',a:['光的散射','地球磁場','海水蒸發'],correct:0,why:'大氣分子會較強烈地散射短波長的藍光。'},{q:'以下哪一種密度較低，因此能浮在水面？',a:['石頭','冰','鐵'],correct:1,why:'冰的密度比液態水低。'},{q:'沙漠最主要的氣候特徵是甚麼？',a:['全年炎熱','降雨量少','經常下雪'],correct:1,why:'沙漠以降雨稀少為主要特徵，氣溫可以很冷。'}];let qi=0,answered=false;
+function renderQuiz(){let x=quiz[qi];answered=false;document.getElementById('question').textContent=x.q;document.getElementById('answers').innerHTML=x.a.map((a,i)=>`<button class="answer" onclick="choose(${i})">${String.fromCharCode(65+i)}. ${a}</button>`).join('');document.getElementById('feedback').textContent=''}
+function choose(i){if(answered)return;answered=true;let x=quiz[qi],btn=[...document.querySelectorAll('.answer')];btn[x.correct].classList.add('correct');if(i!==x.correct)btn[i].classList.add('wrong');document.getElementById('feedback').textContent=(i===x.correct?'答對了！':'再接再厲！')+x.why}
+function nextQuestion(){qi=(qi+1)%quiz.length;renderQuiz()}
+renderCats();showDaily();renderFacts();renderQuiz();
+</script></body></html>
